@@ -1,8 +1,9 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Like } from 'typeorm';
 import { User } from './user.entity';
 import { RegisterDto } from '../auth/dto/register.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Injectable()
 export class UsersService {
@@ -27,6 +28,47 @@ export class UsersService {
     });
   }
 
+  async findAllPaginated(paginationDto: PaginationDto): Promise<{
+    users: User[];
+    total: number;
+  }> {
+    const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'DESC', search } = paginationDto;
+    
+    const queryBuilder = this.usersRepository.createQueryBuilder('user');
+
+    // Apply search filter if provided
+    if (search) {
+      queryBuilder.where(
+        'user.firstName ILIKE :search OR user.lastName ILIKE :search OR user.email ILIKE :search',
+        { search: `%${search}%` }
+      );
+    }
+
+    // Apply sorting
+    if (sortBy && ['firstName', 'lastName', 'email', 'role', 'createdAt', 'updatedAt'].includes(sortBy)) {
+      queryBuilder.orderBy(`user.${sortBy}`, sortOrder);
+    }
+
+    // Apply pagination
+    queryBuilder.skip((page - 1) * limit).take(limit);
+
+    // Select specific fields (exclude password)
+    queryBuilder.select([
+      'user.id',
+      'user.email',
+      'user.firstName',
+      'user.lastName',
+      'user.role',
+      'user.isActive',
+      'user.createdAt',
+      'user.updatedAt',
+    ]);
+
+    const [users, total] = await queryBuilder.getManyAndCount();
+
+    return { users, total };
+  }
+
   async findById(id: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { id } });
   }
@@ -41,7 +83,10 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    Object.assign(user, updateData);
+    // Don't allow direct password updates through this method
+    const { password, ...allowedUpdates } = updateData;
+    Object.assign(user, allowedUpdates);
+    
     return this.usersRepository.save(user);
   }
 
