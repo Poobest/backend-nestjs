@@ -6,14 +6,22 @@ import {
   UpdateDateColumn,
   BeforeInsert,
   BeforeUpdate,
+  OneToMany,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcryptjs';
+import { Order } from '../orders/order.entity';
 
 export enum UserRole {
   ADMIN = 'admin',
   USER = 'user',
   MODERATOR = 'moderator',
+}
+
+export enum Role {
+  ADMIN = 'admin',
+  USER = 'user',
+  MANAGER = 'manager',
 }
 
 @Entity('users')
@@ -35,7 +43,7 @@ export class User {
   password: string;
 
   @Column({
-    type: 'enum',
+    type: process.env.NODE_ENV === 'test' ? 'varchar' : 'enum',
     enum: UserRole,
     default: UserRole.USER,
   })
@@ -49,6 +57,10 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  // Relations
+  @OneToMany(() => Order, order => order.user)
+  orders: Order[];
 
   @BeforeInsert()
   @BeforeUpdate()

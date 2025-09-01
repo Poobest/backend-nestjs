@@ -38,8 +38,9 @@ export class UsersService {
 
     // Apply search filter if provided
     if (search) {
+      const searchOperator = process.env.NODE_ENV === 'test' ? 'LIKE' : 'ILIKE';
       queryBuilder.where(
-        'user.firstName ILIKE :search OR user.lastName ILIKE :search OR user.email ILIKE :search',
+        `user.firstName ${searchOperator} :search OR user.lastName ${searchOperator} :search OR user.email ${searchOperator} :search`,
         { search: `%${search}%` }
       );
     }

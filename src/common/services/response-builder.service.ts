@@ -74,6 +74,22 @@ export class ResponseBuilderService {
     );
   }
 
+  // Success with pagination response builder
+  successWithPagination<T>(
+    data: T[],
+    message?: string,
+    request?: Request,
+    paginationMeta?: PaginationMeta
+  ): SuccessResponse<T[]> {
+    return this.success(
+      data,
+      message || `Retrieved ${data.length} items`,
+      HttpStatus.OK,
+      request,
+      paginationMeta
+    );
+  }
+
   // Created response builder
   created<T>(
     data: T,

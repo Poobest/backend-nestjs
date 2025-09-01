@@ -10,7 +10,9 @@ export class RequestIdMiddleware implements NestMiddleware {
     
     // Set request ID in headers for both request and response
     req.headers['x-request-id'] = requestId;
-    res.setHeader('x-request-id', requestId);
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('x-request-id', requestId);
+    }
     
     // Add request ID to request object for easy access
     (req as any).requestId = requestId;

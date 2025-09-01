@@ -5,6 +5,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { CategoriesModule } from './categories/categories.module';
+import { ProductsModule } from './products/products.module';
+import { OrdersModule } from './orders/orders.module';
+import { DatabaseModule } from './database/database.module';
 import { CommonModule } from './common/common.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 
@@ -31,6 +35,10 @@ import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
     CommonModule,
     AuthModule,
     UsersModule,
+    CategoriesModule,
+    ProductsModule,
+    OrdersModule,
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
